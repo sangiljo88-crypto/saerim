@@ -1,12 +1,14 @@
 import Link from "next/link";
 
 import { FactoryVideoGallery } from "@/components/factory/FactoryVideoGallery";
+import { HeroVideo } from "@/components/home/HeroVideo";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Downloads } from "@/components/ui/Downloads";
 import { Reveal } from "@/components/ui/Reveal";
 import { NextStory, SectionTitle, StatBlock, TrustBadge } from "@/components/ui/brand";
 import { categoryLabel, factoryImageAlt, getSettings, listFactories, listFeaturedProducts, productImageAlt } from "@/lib/content";
 import { getDict } from "@/lib/i18n";
+import { HERO_HIGHLIGHT, HERO_POSTER } from "@/lib/hero-media";
 import { href, type Locale } from "@/lib/i18n/config";
 import { SITE_URL } from "@/lib/seo";
 
@@ -25,9 +27,9 @@ export default async function HomePage({ params }: Props) {
   const settings = getSettings(locale);
   const factories = listFactories(locale);
   const products = listFeaturedProducts(locale).slice(0, 3);
-  const heroMedia = settings.hero_media?.trim() || "/images/company/hero-main-photo4.jpg";
+  const heroMedia = settings.hero_media?.trim() || HERO_HIGHLIGHT;
   const isVideo = /\.(mp4|webm)(?:[?#]|$)/i.test(heroMedia);
-  const heroAlt = heroMedia === "/images/company/hero-main-photo4.jpg"
+  const heroAlt = heroMedia === HERO_POSTER
     ? t.heroMediaAlt
     : settings.hero_alt || t.heroMediaAlt;
 
@@ -48,16 +50,7 @@ export default async function HomePage({ params }: Props) {
       {/* Hero — 실제 생산 현장을 화면 가득 보여주고 브랜드의 약속을 전한다 */}
       <section className="relative isolate flex min-h-[calc(100svh-4rem)] items-center overflow-hidden bg-ink-900 text-white">
         {isVideo ? (
-          <video
-            className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
-            src={heroMedia}
-            aria-label={heroAlt}
-            autoPlay
-            loop
-            muted
-            playsInline
-            preload="metadata"
-          />
+          <HeroVideo src={heroMedia} playLabel={t.heroPlay} pauseLabel={t.heroPause} />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -80,7 +73,12 @@ export default async function HomePage({ params }: Props) {
           <p className="mx-auto mt-7 max-w-2xl break-keep text-base leading-relaxed text-white/90 sm:mt-10 sm:text-lg">{settings.hero_sub}</p>
           <p className="mt-3 text-sm font-medium tracking-wide text-white/75">{dict.common.tagline}</p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-3 sm:mt-12">
-            <Link href={href(locale, "/why")} className="rounded-full bg-white px-7 py-4 text-sm font-bold text-ink-900 transition hover:bg-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+            <a href="https://youtu.be/TNcXAZ7c_Vg" target="_blank" rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-4 text-sm font-bold text-ink-900 transition hover:bg-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2l10 6-10 6z" /></svg>
+              {t.heroFilm}
+            </a>
+            <Link href={href(locale, "/why")} className="rounded-full border border-white/60 bg-black/15 px-7 py-4 text-sm font-bold text-white transition hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
               {t.heroCtaStory}
             </Link>
             <Link href={href(locale, "/contact")} className="rounded-full border border-white/60 bg-black/15 px-7 py-4 text-sm font-bold text-white transition hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
