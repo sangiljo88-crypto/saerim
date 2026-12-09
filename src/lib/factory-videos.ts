@@ -9,6 +9,10 @@ type FactoryVideo = {
 
 // Official SAERIM videos supplied by the company. Keep branch associations explicit.
 const FACTORY_VIDEOS: Record<string, FactoryVideo> = {
+  gunsan: {
+    id: "MyJzBtNRpMA",
+    titles: { ko: "본사공장 소개", en: "Inside the headquarters", zh: "走进总部工厂" },
+  },
   gimje: {
     id: "4pXO82VN6bQ",
     paused: true,

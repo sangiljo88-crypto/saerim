@@ -2,6 +2,7 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
+import { HERO_HIGHLIGHT, HERO_POSTER } from "../hero-media";
 import { SEED_SETTINGS, seedIfEmpty } from "./seed";
 
 /**
@@ -131,6 +132,18 @@ const PRODUCT_SPEC_COLUMNS = [
  * 시드는 최초 1회만 돌기 때문에, 기존 값 교체는 여기서 처리한다.
  */
 function migrate(db: DatabaseSync) {
+  // Upgrade only the former default, once; editors can still restore the photo later.
+  if (db.prepare("PRAGMA user_version").get()?.user_version === 0) {
+    db.exec("BEGIN IMMEDIATE");
+    try {
+      db.prepare("UPDATE settings SET value=? WHERE key='hero_media' AND value=?").run(HERO_HIGHLIGHT, HERO_POSTER);
+      db.exec("PRAGMA user_version = 1; COMMIT");
+    } catch (error) {
+      db.exec("ROLLBACK");
+      throw error;
+    }
+  }
+
   // 대표 메일 주소 변경: 네이버 → 회사 도메인
   db.prepare("UPDATE settings SET value=? WHERE key='contact_email' AND value=?").run(
     "info@saerim.kr",
